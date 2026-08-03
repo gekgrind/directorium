@@ -334,4 +334,51 @@ Always respond with:
 
 If you are not certain a change is required → DO NOT MAKE IT.
 
-TEST
+## Scoped Exception — Boardroom 3D Rebuild
+
+Active ONLY on branch `feat/boardroom-3d`. On `main` and every other branch this
+section does not exist and the rules above apply in full.
+This block supersedes any earlier copy. If more than one copy exists, that is a
+defect — STOP and report it rather than choosing between them.
+
+The Boardroom dashboard rebuild IS the explicitly requested change. Within the
+in-scope paths below, these rules are suspended:
+- "Make the smallest possible change" / "Do NOT rewrite working code"
+- "Treat the UI as intentional and locked" / "Do not change the UI unless explicitly asked"
+- "Do not perform cleanup refactors"
+
+IN SCOPE (suspended):
+  app/page.tsx
+  app/layout.tsx             Shell only — sidebar header, breadcrumb, and cookie
+                             reads. Routing structure remains LOCKED.
+  app/globals.css            ADDITIVE token definitions only. Do not migrate
+                             existing inline arbitrary values elsewhere in the app.
+  components/directorium/**
+  components/navigation/Sidebar.tsx
+  components/navigation/NavItem.tsx
+  components/navigation/UserMenu.tsx
+                             Collapsed / icon-rail rendering ONLY. Do NOT touch its
+                             session fetching or fallback identity.
+  BlueprintBackground component (wherever it lives)
+  lib/directorium/**
+  public/models/**
+  package.json               Dependency removal/addition and scripts entries that
+                             this brief explicitly approves. Nothing else.
+  the lockfile               ONLY as the automatic result of an approved
+                             package.json change. Never hand-edited.
+  components/BoardroomScene.tsx    Orphan — deletion APPROVED, execute in Phase 3
+                                   after the new scene renders, not before.
+  components/BoardMemberCard.tsx   Orphan — deletion APPROVED, same timing.
+
+OUT OF SCOPE (fully locked, no exception):
+  proxy.ts and all auth files
+  every route definition — routes must NOT be renamed or restructured anywhere
+  .env*, Supabase migrations, next.config.*, AGENTS.md itself
+
+STILL BINDING EVERYWHERE, including in-scope paths:
+- "Do NOT jump into implementation" — the brief's phase gates are mandatory
+- "This is NOT the Next.js you know" — read node_modules/next/dist/docs/ before
+  touching any config or using any unfamiliar Next 16 API
+- The A–G output section format
+- "If you are not certain a change is required → DO NOT MAKE IT" for anything
+  not named in this brief

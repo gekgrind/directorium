@@ -1,12 +1,13 @@
-"use client";
-
+import type { ReactNode } from "react";
+import { cookies } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
-import { usePathname } from "next/navigation";
 import "./globals.css";
 import BlueprintBackground from "@/components/BlueprintBackground";
-import Sidebar from "@/components/navigation/Sidebar";
-import NavItem from "@/components/navigation/NavItem";
-import UserMenu from "@/components/navigation/UserMenu";
+import AppShell from "@/components/directorium/AppShell";
+import {
+  SIDEBAR_COOKIE,
+  parseSidebarPref,
+} from "@/lib/directorium/shell-prefs";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,75 +19,26 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-function getPageLabel(pathname: string) {
-  if (pathname === "/") return "Boardroom";
-  if (pathname === "/new-session") return "New Session";
-  if (pathname === "/history") return "History";
-  if (pathname.startsWith("/session/")) return "Session Results";
-  return "Directorium";
-}
-
-export default function RootLayout({
+/**
+ * Server component so the sidebar's persisted state is known before first
+ * paint — a collapsed rail must never flash open during hydration.
+ *
+ * `cookies()` is a request-time API (async since Next 15), so reading it
+ * here opts every route into dynamic rendering. That is the accepted cost
+ * of a flash-free shell; the alternative (client-side cookie read) paints
+ * the wrong state first.
+ */
+export default async function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const pathname = usePathname();
-  const currentPage = getPageLabel(pathname);
+}: Readonly<{ children: ReactNode }>) {
+  const cookieStore = await cookies();
+  const sidebarPref = parseSidebarPref(cookieStore.get(SIDEBAR_COOKIE)?.value);
 
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable}`}
-    >
-      <body className="relative min-h-screen overflow-x-hidden bg-[#061426] text-[#F5FBFF] antialiased">
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body className="relative h-dvh overflow-hidden bg-[#061426] text-[#F5FBFF] antialiased">
         <BlueprintBackground />
-
-        <div className="relative z-10 flex min-h-screen">
-          <Sidebar pathname={pathname} />
-
-          <div className="flex min-h-screen flex-1 flex-col">
-            <header className="sticky top-0 z-30 border-b border-white/10 bg-[#071a2d]/80 backdrop-blur-xl">
-              <div className="flex items-center justify-between px-4 py-4 sm:px-6 md:px-10">
-                <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-cyan-300/80 md:hidden">
-                    Directorium
-                  </p>
-                  <p className="truncate text-base font-semibold text-white md:text-lg">
-                    {currentPage}
-                  </p>
-                </div>
-
-                <div className="md:hidden">
-                  <UserMenu mobile />
-                </div>
-              </div>
-
-              <nav className="flex gap-2 overflow-x-auto px-4 pb-4 md:hidden">
-                <NavItem href="/" label="Dashboard" isActive={pathname === "/"} />
-                <NavItem
-                  href="/new-session"
-                  label="New Session"
-                  isActive={pathname === "/new-session"}
-                />
-                <NavItem
-                  href="/history"
-                  label="History"
-                  isActive={pathname === "/history"}
-                />
-              </nav>
-            </header>
-
-            <main className="flex-1 px-4 py-6 sm:px-6 md:px-10 md:py-10">
-              <div className="mb-6 text-sm text-white/45">
-                Directorium /{" "}
-                <span className="font-medium text-cyan-300">{currentPage}</span>
-              </div>
-
-              {children}
-            </main>
-          </div>
-        </div>
+        <AppShell sidebarPref={sidebarPref}>{children}</AppShell>
       </body>
     </html>
   );

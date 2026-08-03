@@ -35,12 +35,13 @@ export default function DirectoriumDashboardPage() {
   );
 
   return (
+    // Fills the shell's content region exactly: no rounding, no border, and
+    // no height arithmetic that could drift when the header or padding
+    // changes. Letterboxing inside the canvas is scene-authored framing and
+    // is addressed when the scene is rebuilt.
     <div
-      className="relative -mx-4 -my-6 h-[calc(100vh-9rem)] overflow-hidden rounded-2xl border border-white/5 sm:-mx-6 md:-mx-10 md:-my-10 md:h-[calc(100vh-7rem)]"
-      style={{
-        background:
-          "radial-gradient(ellipse at center, #11161F 0%, #090C12 55%, #04060A 100%)",
-      }}
+      className="absolute inset-0 overflow-hidden"
+      style={{ background: "var(--scene-backdrop)" }}
     >
       <HiveScene
         activeMember={activeMember}
@@ -50,7 +51,8 @@ export default function DirectoriumDashboardPage() {
       />
 
       {member && (
-        <div className="pointer-events-none absolute left-4 top-4 z-30 rounded-full border border-cyan-300/30 bg-[#0A1B2E]/80 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.22em] text-cyan-200 backdrop-blur-md">
+        // Bottom-left: the floating header now occupies the top-left corner.
+        <div className="pointer-events-none absolute bottom-4 left-4 z-30 rounded-full border border-cyan-300/30 bg-[#0A1B2E]/80 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.22em] text-cyan-200 backdrop-blur-md">
           Selected: {member.persona}
         </div>
       )}

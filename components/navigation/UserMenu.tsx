@@ -12,6 +12,7 @@ import {
   Sparkles,
   User,
 } from "lucide-react";
+import { EXPANDED_ONLY } from "./NavItem";
 
 type UserMenuProps = {
   mobile?: boolean;
@@ -24,6 +25,19 @@ type SessionUser = {
 };
 
 const CENTRAL_PASSWORD_URL = "https://entrepreneuria.io/settings/password";
+
+/**
+ * Collapsed (icon-rail) presentation. Driven entirely by the sidebar's
+ * server-rendered `data-pref` attribute — the same mechanism NavItem uses —
+ * so the compact form paints correctly on the first frame. Outside a
+ * sidebar these selectors never match and the full-width form applies.
+ * Session fetching and fallback identity are untouched.
+ */
+const TRIGGER_RAIL =
+  "group-data-[pref=collapsed]/sb:h-10 group-data-[pref=collapsed]/sb:w-10 group-data-[pref=collapsed]/sb:justify-center group-data-[pref=collapsed]/sb:p-0 max-xl:group-data-[pref=auto]/sb:h-10 max-xl:group-data-[pref=auto]/sb:w-10 max-xl:group-data-[pref=auto]/sb:justify-center max-xl:group-data-[pref=auto]/sb:p-0";
+
+const PANEL_RAIL =
+  "group-data-[pref=collapsed]/sb:bottom-0 group-data-[pref=collapsed]/sb:left-full group-data-[pref=collapsed]/sb:ml-2 group-data-[pref=collapsed]/sb:w-80 max-xl:group-data-[pref=auto]/sb:bottom-0 max-xl:group-data-[pref=auto]/sb:left-full max-xl:group-data-[pref=auto]/sb:ml-2 max-xl:group-data-[pref=auto]/sb:w-80";
 
 export default function UserMenu({ mobile = false }: UserMenuProps) {
   const [open, setOpen] = useState(false);
@@ -187,27 +201,29 @@ export default function UserMenu({ mobile = false }: UserMenuProps) {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left transition hover:border-cyan-300/25 hover:bg-white/10"
+        className={`flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left transition hover:border-cyan-300/25 hover:bg-white/10 ${TRIGGER_RAIL}`}
         aria-label="Open user menu"
         aria-expanded={open}
       >
         <Avatar avatarUrl={user?.avatarUrl} size="small" />
 
-        <div className="min-w-0 flex-1">
+        <div className={`min-w-0 flex-1 ${EXPANDED_ONLY}`}>
           <p className="truncate text-sm font-semibold text-white">{displayName}</p>
           <p className="truncate text-xs text-white/55">{compactDetail}</p>
         </div>
 
         <ChevronUp
           size={16}
-          className={`text-white/45 transition-transform duration-200 ${
+          className={`text-white/45 transition-transform duration-200 ${EXPANDED_ONLY} ${
             open ? "rotate-180" : ""
           }`}
         />
       </button>
 
       {open && (
-        <div className="absolute bottom-16 left-0 z-50 w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0A1B2E]/95 shadow-[0_20px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+        <div
+          className={`absolute bottom-16 left-0 z-50 w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0A1B2E]/95 shadow-[0_20px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl ${PANEL_RAIL}`}
+        >
           <div className="border-b border-white/10 px-5 py-4">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300/80">
               Your account

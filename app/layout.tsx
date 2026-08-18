@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import BlueprintBackground from "@/components/BlueprintBackground";
+import { ClickSpark } from "@/components/global/ClickSpark";
 import AppShell from "@/components/directorium/AppShell";
 import {
   SIDEBAR_COOKIE,
@@ -37,6 +38,7 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="relative h-dvh overflow-hidden bg-[#061426] text-[#F5FBFF] antialiased">
+        <ClickSpark />
         <BlueprintBackground />
         <AppShell sidebarPref={sidebarPref}>{children}</AppShell>
       </body>

@@ -47,6 +47,12 @@ type SidebarProps = {
   drawerOpen: boolean;
   onToggle: () => void;
   onCloseDrawer: () => void;
+  /**
+   * Dashboard route only: skip the desktop aside (the dashboard owns the
+   * full viewport, per its reference layout) but keep the mobile drawer
+   * so navigation stays reachable below 768px.
+   */
+  drawerOnly?: boolean;
 };
 
 export default function Sidebar({
@@ -56,21 +62,24 @@ export default function Sidebar({
   drawerOpen,
   onToggle,
   onCloseDrawer,
+  drawerOnly = false,
 }: SidebarProps) {
   return (
     <>
-      <aside
-        data-pref={pref}
-        className={`group/sb hidden shrink-0 flex-col border-r border-white/10 bg-[#071a2d]/70 backdrop-blur-xl transition-[width] duration-[var(--duration-panel)] ease-[var(--ease-entrance)] motion-reduce:transition-none md:flex ${ASIDE_WIDTH}`}
-      >
-        <SidebarBody
-          pathname={pathname}
-          navId="sidebar-nav"
-          navLabel="Main"
-          collapsed={collapsed}
-          onToggle={onToggle}
-        />
-      </aside>
+      {!drawerOnly && (
+        <aside
+          data-pref={pref}
+          className={`group/sb hidden shrink-0 flex-col border-r border-white/10 bg-[#071a2d]/70 backdrop-blur-xl transition-[width] duration-[var(--duration-panel)] ease-[var(--ease-entrance)] motion-reduce:transition-none md:flex ${ASIDE_WIDTH}`}
+        >
+          <SidebarBody
+            pathname={pathname}
+            navId="sidebar-nav"
+            navLabel="Main"
+            collapsed={collapsed}
+            onToggle={onToggle}
+          />
+        </aside>
+      )}
 
       <MobileDrawer
         open={drawerOpen}

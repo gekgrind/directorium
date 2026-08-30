@@ -13,64 +13,22 @@
 }
 
 /* ──────────────────────────────────────────────────────────────────────
-   Boardroom 3D token layer — ADDITIVE ONLY (Scoped Exception, AGENTS.md).
-   Canonical JS mirror: lib/directorium/tokens.ts — keep both in sync.
-
-   Reservation rules:
-   - Semantic colours are reserved for vote state + interaction. No brain
-     identity may use them or a near-neighbour hue.
-   - --temporal (volt) is for countdowns/deadlines/elapsed time ONLY.
+   Shell token layer — surfaces and motion shared by the app shell
+   (AppShell, Sidebar, NavItem). Dashboard/boardroom styling lives with
+   its components.
    ────────────────────────────────────────────────────────────────────── */
 :root {
-  /* Semantic */
-  --vote-for: #00d4ff; /* interactive affordance + FOR votes */
-  --vote-against: #ff6b6b; /* dissent + AGAINST votes */
-  --vote-abstain: #ffd166; /* ABSTAIN + quorum */
-  --temporal: #ddff00; /* temporal ONLY */
-
-  /* Identity — violet→indigo→steel, saturation subordinate to semantic */
-  --brain-axiom: #9b7bff;
-  --brain-ledger: #7a6be8;
-  --brain-velocity: #5c6fd4;
-  --brain-forge: #4a73c4;
-  --brain-sentinel: #3d6fa8;
-  --brain-paradox: #6a5a9e;
-
-  /* Shell surfaces. The floating header needs its own fill: it sits over a
-     live canvas, and backdrop-blur blurs the backdrop without darkening it,
-     so text over it would otherwise have no guaranteed contrast. */
+  /* Shell surfaces. The floating header needs its own fill: backdrop-blur
+     blurs the backdrop without darkening it, so text over it would
+     otherwise have no guaranteed contrast. */
   --surface-header: rgb(7 26 45 / 0.72);
   --scrim: rgb(2 6 13 / 0.7);
 
-  /* Scene backdrop behind the boardroom canvas. Kept as a token so no
-     component hardcodes the gradient's hexes. */
-  --scene-backdrop: radial-gradient(
-    ellipse at center,
-    #11161f 0%,
-    #090c12 55%,
-    #04060a 100%
-  );
-
-  /* Motion — three tiers, two curves. Consume via duration-(--duration-*)
-     and ease-(--ease-*) arbitrary values or plain CSS. */
+  /* Motion. Consume via duration-[var(--duration-*)] and
+     ease-[var(--ease-*)] arbitrary values or plain CSS. */
   --duration-micro: 200ms;
   --duration-panel: 400ms;
-  --duration-camera: 800ms;
   --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
-}
-
-@theme inline {
-  --color-vote-for: var(--vote-for);
-  --color-vote-against: var(--vote-against);
-  --color-vote-abstain: var(--vote-abstain);
-  --color-temporal: var(--temporal);
-  --color-brain-axiom: var(--brain-axiom);
-  --color-brain-ledger: var(--brain-ledger);
-  --color-brain-velocity: var(--brain-velocity);
-  --color-brain-forge: var(--brain-forge);
-  --color-brain-sentinel: var(--brain-sentinel);
-  --color-brain-paradox: var(--brain-paradox);
 }
 
 html,

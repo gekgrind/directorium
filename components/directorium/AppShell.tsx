@@ -153,7 +153,13 @@ export default function AppShell({ sidebarPref, children }: AppShellProps) {
     setDrawerOpen(false);
   }
 
-  const isScene = pathname === "/";
+  /**
+   * The dashboard route owns the full viewport: it renders its own command
+   * bar (per the reference layout), so the shell's sidebar and floating
+   * header step aside. The mobile drawer stays available via a floating
+   * trigger below 768px.
+   */
+  const isDashboard = pathname === "/";
   const pageLabel = getPageLabel(pathname);
 
   return (
@@ -165,40 +171,48 @@ export default function AppShell({ sidebarPref, children }: AppShellProps) {
         drawerOpen={drawerOpen}
         onToggle={toggleSidebar}
         onCloseDrawer={closeDrawer}
+        drawerOnly={isDashboard}
       />
 
       <div
         inert={drawerOpen}
         className="relative flex min-w-0 flex-1 flex-col"
       >
-        <header
-          className={`z-30 flex h-16 shrink-0 items-center gap-3 border-b border-white/[0.08] bg-[var(--surface-header)] px-4 backdrop-blur-xl sm:px-6 ${
-            isScene
-              ? "pointer-events-none absolute inset-x-0 top-0"
-              : "relative"
-          }`}
-        >
+        {isDashboard ? (
           <button
             ref={drawerTriggerRef}
             type="button"
             onClick={openDrawer}
             aria-label="Open navigation menu"
             aria-expanded={drawerOpen}
-            className="pointer-events-auto inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/80 transition duration-[var(--duration-micro)] ease-[var(--ease-entrance)] hover:border-cyan-300/30 hover:bg-white/10 hover:text-white motion-reduce:transition-none md:hidden"
+            className="fixed left-4 top-[22px] z-40 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#07182B]/90 text-white/80 backdrop-blur-xl transition duration-[var(--duration-micro)] ease-[var(--ease-entrance)] hover:border-cyan-300/30 hover:text-white motion-reduce:transition-none md:hidden"
           >
             <Menu size={18} aria-hidden="true" />
           </button>
+        ) : (
+          <header className="relative z-30 flex h-16 shrink-0 items-center gap-3 border-b border-white/[0.08] bg-[var(--surface-header)] px-4 backdrop-blur-xl sm:px-6">
+            <button
+              ref={drawerTriggerRef}
+              type="button"
+              onClick={openDrawer}
+              aria-label="Open navigation menu"
+              aria-expanded={drawerOpen}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/80 transition duration-[var(--duration-micro)] ease-[var(--ease-entrance)] hover:border-cyan-300/30 hover:bg-white/10 hover:text-white motion-reduce:transition-none md:hidden"
+            >
+              <Menu size={18} aria-hidden="true" />
+            </button>
 
-          <p className="pointer-events-none truncate text-sm text-white/65">
-            Directorium /{" "}
-            <span className="font-medium text-cyan-300">{pageLabel}</span>
-          </p>
-        </header>
+            <p className="pointer-events-none truncate text-sm text-white/65">
+              Directorium /{" "}
+              <span className="font-medium text-cyan-300">{pageLabel}</span>
+            </p>
+          </header>
+        )}
 
         <main
           className={
-            isScene
-              ? "relative flex-1 overflow-hidden"
+            isDashboard
+              ? "relative flex-1 overflow-y-auto"
               : "relative flex-1 overflow-y-auto px-4 py-6 sm:px-6 md:px-10 md:py-10"
           }
         >
